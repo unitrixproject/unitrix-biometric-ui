@@ -1,0 +1,56 @@
+<h1>{{ 'dashboard.title' | translate }}</h1>
+
+@if (loading()) {
+  <p>{{ 'common.loading' | translate }}</p>
+} @else {
+  <div class="stat-grid">
+    <div class="card stat-tile">
+      <span class="stat-label">{{ 'dashboard.totalEmployees' | translate }}</span>
+      <span class="stat-value">{{ totalEmployees() }}</span>
+    </div>
+    <div class="card stat-tile">
+      <span class="stat-label">{{ 'dashboard.present' | translate }}</span>
+      <span class="stat-value success">{{ report()?.summary?.present ?? 0 }}</span>
+    </div>
+    <div class="card stat-tile">
+      <span class="stat-label">{{ 'dashboard.absent' | translate }}</span>
+      <span class="stat-value danger">{{ report()?.summary?.absent ?? 0 }}</span>
+    </div>
+    <div class="card stat-tile">
+      <span class="stat-label">{{ 'dashboard.late' | translate }}</span>
+      <span class="stat-value warning">{{ report()?.summary?.late ?? 0 }}</span>
+    </div>
+    <div class="card stat-tile">
+      <span class="stat-label">{{ 'dashboard.onLeave' | translate }}</span>
+      <span class="stat-value">{{ report()?.summary?.onLeave ?? 0 }}</span>
+    </div>
+  </div>
+
+  <div class="card recent-checkins">
+    <h2>Recent Check-Ins</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Employee</th>
+          <th>Status</th>
+          <th>Check-In</th>
+          <th>Check-Out</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (entry of recentEntries; track entry.employeeId) {
+          <tr>
+            <td>{{ entry.employeeName }}</td>
+            <td>{{ entry.status }}</td>
+            <td>{{ entry.checkInAt ? (entry.checkInAt | slice: 11 : 16) : '—' }}</td>
+            <td>{{ entry.checkOutAt ? (entry.checkOutAt | slice: 11 : 16) : '—' }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="4">No check-ins yet today.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

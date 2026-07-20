@@ -1,0 +1,189 @@
+<div class="page-header">
+  <h1>{{ 'reports.title' | translate }}</h1>
+</div>
+
+@if (!auth.hasPermission('reports.view')) {
+  <div class="card no-access">{{ 'reports.noAccess' | translate }}</div>
+} @else {
+  <div class="tabs">
+    <button type="button" class="tab-btn" [class.active]="view() === 'daily'" (click)="setView('daily')">
+      {{ 'reports.daily' | translate }}
+    </button>
+    <button type="button" class="tab-btn" [class.active]="view() === 'monthly'" (click)="setView('monthly')">
+      {{ 'reports.monthly' | translate }}
+    </button>
+    <button type="button" class="tab-btn" [class.active]="view() === 'lateAbsent'" (click)="setView('lateAbsent')">
+      {{ 'reports.lateAbsent' | translate }}
+    </button>
+  </div>
+
+  @if (view() === 'daily') {
+    <div class="filters card">
+      <label>
+        {{ 'attendance.date' | translate }}
+        <input type="date" [(ngModel)]="dailyDate" (ngModelChange)="loadDaily()" />
+      </label>
+    </div>
+
+    @if (loading()) {
+      <p>{{ 'common.loading' | translate }}</p>
+    } @else {
+      <div class="stat-grid">
+        <div class="card stat-tile">
+          <span class="stat-label">{{ 'dashboard.present' | translate }}</span>
+          <span class="stat-value success">{{ dailyReport()?.summary?.present ?? 0 }}</span>
+        </div>
+        <div class="card stat-tile">
+          <span class="stat-label">{{ 'dashboard.absent' | translate }}</span>
+          <span class="stat-value danger">{{ dailyReport()?.summary?.absent ?? 0 }}</span>
+        </div>
+        <div class="card stat-tile">
+          <span class="stat-label">{{ 'dashboard.late' | translate }}</span>
+          <span class="stat-value warning">{{ dailyReport()?.summary?.late ?? 0 }}</span>
+        </div>
+        <div class="card stat-tile">
+          <span class="stat-label">{{ 'dashboard.onLeave' | translate }}</span>
+          <span class="stat-value">{{ dailyReport()?.summary?.onLeave ?? 0 }}</span>
+        </div>
+        <div class="card stat-tile">
+          <span class="stat-label">{{ 'reports.halfDay' | translate }}</span>
+          <span class="stat-value">{{ dailyReport()?.summary?.halfDay ?? 0 }}</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ 'employees.name' | translate }}</th>
+              <th>{{ 'employees.status' | translate }}</th>
+              <th>{{ 'attendance.checkIn' | translate }}</th>
+              <th>{{ 'attendance.checkOut' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (entry of dailyReport()?.entries ?? []; track entry.employeeId) {
+              <tr>
+                <td>{{ entry.employeeName }}</td>
+                <td>
+                  <span
+                    class="badge"
+                    [class.status-present]="entry.status === 'present'"
+                    [class.status-late]="entry.status === 'late'"
+                    [class.status-absent]="entry.status === 'absent'"
+                    [class.status-half_day]="entry.status === 'half_day'"
+                    [class.status-on_leave]="entry.status === 'on_leave'"
+                  >{{ entry.status }}</span>
+                </td>
+                <td>{{ entry.checkInAt ? (entry.checkInAt | slice: 11 : 16) : '—' }}</td>
+                <td>{{ entry.checkOutAt ? (entry.checkOutAt | slice: 11 : 16) : '—' }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4">{{ 'attendance.noRecords' | translate }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+
+  @if (view() === 'monthly') {
+    <div class="filters card">
+      <label>
+        {{ 'reports.year' | translate }}
+        <input type="number" [(ngModel)]="monthlyYear" (ngModelChange)="loadMonthly()" />
+      </label>
+      <label>
+        {{ 'reports.month' | translate }}
+        <select [(ngModel)]="monthlyMonth" (ngModelChange)="loadMonthly()">
+          @for (m of monthOptions; track m) {
+            <option [ngValue]="m">{{ m }}</option>
+          }
+        </select>
+      </label>
+    </div>
+
+    @if (loading()) {
+      <p>{{ 'common.loading' | translate }}</p>
+    } @else {
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ 'employees.name' | translate }}</th>
+              <th>{{ 'reports.daysPresent' | translate }}</th>
+              <th>{{ 'reports.daysAbsent' | translate }}</th>
+              <th>{{ 'reports.daysLate' | translate }}</th>
+              <th>{{ 'reports.totalOvertime' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (entry of monthlyReport()?.entries ?? []; track entry.employeeId) {
+              <tr>
+                <td>{{ entry.employeeName }}</td>
+                <td>{{ entry.daysPresent }}</td>
+                <td>{{ entry.daysAbsent }}</td>
+                <td>{{ entry.daysLate }}</td>
+                <td>{{ entry.totalOvertimeMinutes }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5">{{ 'attendance.noRecords' | translate }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+
+  @if (view() === 'lateAbsent') {
+    <div class="filters card">
+      <label>
+        {{ 'reports.startDate' | translate }}
+        <input type="date" [(ngModel)]="lateAbsentStart" (ngModelChange)="loadLateAbsent()" />
+      </label>
+      <label>
+        {{ 'reports.endDate' | translate }}
+        <input type="date" [(ngModel)]="lateAbsentEnd" (ngModelChange)="loadLateAbsent()" />
+      </label>
+    </div>
+
+    @if (loading()) {
+      <p>{{ 'common.loading' | translate }}</p>
+    } @else {
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ 'employees.name' | translate }}</th>
+              <th>{{ 'attendance.date' | translate }}</th>
+              <th>{{ 'employees.status' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (entry of lateAbsentEntries(); track entry.id) {
+              <tr>
+                <td>{{ entry.employeeName }}</td>
+                <td>{{ entry.date }}</td>
+                <td>
+                  <span
+                    class="badge"
+                    [class.status-late]="entry.status === 'late'"
+                    [class.status-absent]="entry.status === 'absent'"
+                  >{{ entry.status }}</span>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="3">{{ 'attendance.noRecords' | translate }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+}
