@@ -1,0 +1,52 @@
+<div class="login-page">
+  <div class="login-card card">
+    <div class="logo">LOGO</div>
+
+    @if (!mfaRequired()) {
+      <h1>{{ 'login.title' | translate }}</h1>
+      <p class="subtitle">{{ 'login.subtitle' | translate }}</p>
+
+      <form (ngSubmit)="submit()">
+        <label>
+          {{ 'login.email' | translate }}
+          <input type="email" name="email" [(ngModel)]="email" required autocomplete="username" />
+        </label>
+        <label>
+          {{ 'login.password' | translate }}
+          <input
+            type="password"
+            name="password"
+            [(ngModel)]="password"
+            required
+            autocomplete="current-password"
+          />
+        </label>
+
+        @if (errorMessage()) {
+          <p class="error">{{ errorMessage() | translate }}</p>
+        }
+
+        <button type="submit" class="btn btn--primary" [disabled]="loading()">
+          {{ 'login.submit' | translate }}
+        </button>
+      </form>
+    } @else {
+      <h1>{{ 'login.mfaTitle' | translate }}</h1>
+
+      <form (ngSubmit)="submitMfa()">
+        <label>
+          {{ 'login.mfaCode' | translate }}
+          <input type="text" name="mfaCode" [(ngModel)]="mfaCode" required maxlength="6" />
+        </label>
+
+        @if (errorMessage()) {
+          <p class="error">{{ errorMessage() | translate }}</p>
+        }
+
+        <button type="submit" class="btn btn--primary" [disabled]="loading()">
+          {{ 'login.mfaSubmit' | translate }}
+        </button>
+      </form>
+    }
+  </div>
+</div>

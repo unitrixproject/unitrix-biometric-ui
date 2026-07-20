@@ -1,0 +1,161 @@
+<div class="page-header">
+  <h1>{{ 'settings.title' | translate }}</h1>
+</div>
+
+@if (loading()) {
+  <div class="card loading-card">{{ 'common.loading' | translate }}</div>
+} @else {
+  <div class="card section">
+    <h2>{{ 'settings.profileTitle' | translate }}</h2>
+    <form (ngSubmit)="submitProfileForm()">
+      <label>
+        {{ 'settings.companyName' | translate }}
+        <input
+          type="text"
+          name="name"
+          [(ngModel)]="profileForm.name"
+          [disabled]="!auth.hasPermission('settings.manage')"
+          required
+        />
+      </label>
+      <label>
+        {{ 'settings.logoUrl' | translate }}
+        <input
+          type="text"
+          name="brandingLogoUrl"
+          [(ngModel)]="profileForm.brandingLogoUrl"
+          [disabled]="!auth.hasPermission('settings.manage')"
+        />
+      </label>
+      <label>
+        {{ 'settings.primaryColor' | translate }}
+        <input
+          type="color"
+          name="brandingPrimaryColor"
+          [(ngModel)]="profileForm.brandingPrimaryColor"
+          [disabled]="!auth.hasPermission('settings.manage')"
+        />
+      </label>
+
+      @if (auth.hasPermission('settings.manage')) {
+        <div class="form-actions">
+          <button type="submit" class="btn btn--primary" [disabled]="savingProfile()">
+            {{ 'common.save' | translate }}
+          </button>
+        </div>
+      }
+    </form>
+  </div>
+
+  <div class="card section">
+    <h2>{{ 'settings.policyTitle' | translate }}</h2>
+    <form (ngSubmit)="submitSettingsForm()">
+      <div class="form-row">
+        <label>
+          {{ 'settings.workingHoursStart' | translate }}
+          <input
+            type="time"
+            name="workingHoursStart"
+            [(ngModel)]="settingsForm.workingHoursStart"
+            [disabled]="!auth.hasPermission('settings.manage')"
+          />
+        </label>
+        <label>
+          {{ 'settings.workingHoursEnd' | translate }}
+          <input
+            type="time"
+            name="workingHoursEnd"
+            [(ngModel)]="settingsForm.workingHoursEnd"
+            [disabled]="!auth.hasPermission('settings.manage')"
+          />
+        </label>
+        <label>
+          {{ 'settings.lateGraceMinutes' | translate }}
+          <input
+            type="number"
+            min="0"
+            name="lateGraceMinutes"
+            [(ngModel)]="settingsForm.lateGraceMinutes"
+            [disabled]="!auth.hasPermission('settings.manage')"
+          />
+        </label>
+        <label>
+          {{ 'settings.defaultLanguage' | translate }}
+          <select
+            name="defaultLanguage"
+            [(ngModel)]="settingsForm.defaultLanguage"
+            [disabled]="!auth.hasPermission('settings.manage')"
+          >
+            <option value="en">English</option>
+            <option value="hi">Hindi</option>
+            <option value="ta">Tamil</option>
+          </select>
+        </label>
+      </div>
+
+      <label>
+        {{ 'settings.weekendDays' | translate }}
+        <div class="weekday-row">
+          @for (day of weekdays; track day.value) {
+            <label class="weekday-item">
+              <input
+                type="checkbox"
+                [checked]="weekendDaysSet.has(day.value)"
+                (change)="toggleWeekendDay(day.value)"
+                [disabled]="!auth.hasPermission('settings.manage')"
+              />
+              {{ day.label }}
+            </label>
+          }
+        </div>
+      </label>
+
+      <div class="toggle-grid">
+        <label class="toggle-item">
+          <input
+            type="checkbox"
+            name="faceVerificationEnabled"
+            [(ngModel)]="settingsForm.faceVerificationEnabled"
+            [disabled]="!auth.hasPermission('settings.manage')"
+          />
+          {{ 'settings.faceVerification' | translate }}
+        </label>
+        <label class="toggle-item">
+          <input
+            type="checkbox"
+            name="gpsVerificationEnabled"
+            [(ngModel)]="settingsForm.gpsVerificationEnabled"
+            [disabled]="!auth.hasPermission('settings.manage')"
+          />
+          {{ 'settings.gpsVerification' | translate }}
+        </label>
+        <label class="toggle-item">
+          <input
+            type="checkbox"
+            name="selfieCaptureEnabled"
+            [(ngModel)]="settingsForm.selfieCaptureEnabled"
+            [disabled]="!auth.hasPermission('settings.manage')"
+          />
+          {{ 'settings.selfieCapture' | translate }}
+        </label>
+        <label class="toggle-item">
+          <input
+            type="checkbox"
+            name="breakTrackingEnabled"
+            [(ngModel)]="settingsForm.breakTrackingEnabled"
+            [disabled]="!auth.hasPermission('settings.manage')"
+          />
+          {{ 'settings.breakTracking' | translate }}
+        </label>
+      </div>
+
+      @if (auth.hasPermission('settings.manage')) {
+        <div class="form-actions">
+          <button type="submit" class="btn btn--primary" [disabled]="savingSettings()">
+            {{ 'common.save' | translate }}
+          </button>
+        </div>
+      }
+    </form>
+  </div>
+}

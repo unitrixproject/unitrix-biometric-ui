@@ -1,0 +1,144 @@
+<div class="page-header">
+  <h1>{{ 'attendance.title' | translate }}</h1>
+  @if (auth.hasPermission('attendance.correct')) {
+    <button type="button" class="btn btn--primary" (click)="openAddForm()">
+      + {{ 'attendance.addCorrection' | translate }}
+    </button>
+  }
+</div>
+
+@if (!auth.hasPermission('attendance.view')) {
+  <div class="card no-access">{{ 'attendance.noAccess' | translate }}</div>
+} @else {
+  <div class="filters card">
+    <label>
+      {{ 'attendance.date' | translate }}
+      <input type="date" [(ngModel)]="selectedDate" (ngModelChange)="reload()" />
+    </label>
+    <select [(ngModel)]="employeeFilter" (ngModelChange)="reload()">
+      <option value="">{{ 'attendance.allEmployees' | translate }}</option>
+      @for (emp of employees(); track emp.id) {
+        <option [value]="emp.id">{{ emp.name }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>{{ 'employees.name' | translate }}</th>
+          <th>{{ 'attendance.shift' | translate }}</th>
+          <th>{{ 'attendance.checkIn' | translate }}</th>
+          <th>{{ 'attendance.checkOut' | translate }}</th>
+          <th>{{ 'employees.status' | translate }}</th>
+          <th>{{ 'attendance.overtime' | translate }}</th>
+          <th>{{ 'employees.actions' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (loading()) {
+          <tr>
+            <td colspan="7">{{ 'common.loading' | translate }}</td>
+          </tr>
+        } @else {
+          @for (record of records(); track record.id) {
+            <tr>
+              <td>{{ employeeName(record.employeeId) }}</td>
+              <td>{{ shiftName(record.shiftId) }}</td>
+              <td>{{ record.checkInAt ? (record.checkInAt | slice: 11 : 16) : '—' }}</td>
+              <td>{{ record.checkOutAt ? (record.checkOutAt | slice: 11 : 16) : '—' }}</td>
+              <td>
+                <span
+                  class="badge"
+                  [class.status-present]="record.status === 'present'"
+                  [class.status-late]="record.status === 'late'"
+                  [class.status-absent]="record.status === 'absent'"
+                  [class.status-half_day]="record.status === 'half_day'"
+                  [class.status-on_leave]="record.status === 'on_leave'"
+                >{{ record.status }}</span>
+              </td>
+              <td>{{ record.overtimeMinutes }}</td>
+              <td>
+                @if (auth.hasPermission('attendance.correct')) {
+                  <button type="button" class="link-btn" (click)="openEditForm(record)">
+                    {{ 'common.edit' | translate }}
+                  </button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7">{{ 'attendance.noRecords' | translate }}</td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+@if (showEditForm()) {
+  <div class="modal-backdrop" (click)="closeEditForm()">
+    <div class="modal card" (click)="$event.stopPropagation()">
+      <h2>{{ editingRecord ? ('attendance.editRecord' | translate) : ('attendance.addCorrection' | translate) }}</h2>
+      <form (ngSubmit)="submitEdit()">
+        <label>
+          {{ 'employees.name' | translate }}
+          @if (editingRecord) {
+            <input type="text" [value]="employeeName(form.employeeId)" disabled />
+          } @else {
+            <select name="employeeId" [(ngModel)]="form.employeeId" required>
+              <option value="" disabled>—</option>
+              @for (emp of employees(); track emp.id) {
+                <option [value]="emp.id">{{ emp.name }}</option>
+              }
+            </select>
+          }
+        </label>
+        <label>
+          {{ 'attendance.date' | translate }}
+          <input type="date" name="date" [(ngModel)]="form.date" [readonly]="!!editingRecord" required />
+        </label>
+        <label>
+          {{ 'attendance.shift' | translate }}
+          <select name="shiftId" [(ngModel)]="form.shiftId">
+            <option value="">—</option>
+            @for (shift of shifts(); track shift.id) {
+              <option [value]="shift.id">{{ shift.name }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          {{ 'attendance.checkIn' | translate }}
+          <input type="datetime-local" name="checkInAt" [(ngModel)]="form.checkInAt" />
+        </label>
+        <label>
+          {{ 'attendance.checkOut' | translate }}
+          <input type="datetime-local" name="checkOutAt" [(ngModel)]="form.checkOutAt" />
+        </label>
+        <label>
+          {{ 'employees.status' | translate }}
+          <select name="status" [(ngModel)]="form.status" required>
+            <option value="present">{{ 'attendance.statusPresent' | translate }}</option>
+            <option value="absent">{{ 'attendance.statusAbsent' | translate }}</option>
+            <option value="late">{{ 'attendance.statusLate' | translate }}</option>
+            <option value="half_day">{{ 'attendance.statusHalfDay' | translate }}</option>
+            <option value="on_leave">{{ 'attendance.statusOnLeave' | translate }}</option>
+          </select>
+        </label>
+        <label>
+          {{ 'attendance.correctionReason' | translate }}
+          <textarea name="correctionReason" rows="2" [(ngModel)]="form.correctionReason"></textarea>
+        </label>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn--outline" (click)="closeEditForm()">
+            {{ 'common.cancel' | translate }}
+          </button>
+          <button type="submit" class="btn btn--primary">{{ 'common.save' | translate }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

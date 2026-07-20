@@ -1,0 +1,55 @@
+<div class="page-header">
+  <h1>{{ 'departments.title' | translate }}</h1>
+  @if (auth.hasPermission('employees.manage')) {
+    <button type="button" class="btn btn--primary" (click)="openAddForm()">
+      + {{ 'departments.addDepartment' | translate }}
+    </button>
+  }
+</div>
+
+@if (loading()) {
+  <div class="card loading-card">{{ 'common.loading' | translate }}</div>
+} @else {
+  <div class="department-grid">
+    @for (department of departments(); track department.id) {
+      <div class="card department-card">
+        <h3>{{ department.name }}</h3>
+        @if (auth.hasPermission('employees.manage')) {
+          <div class="department-card__actions">
+            <button type="button" class="link-btn" (click)="openEditForm(department)">
+              {{ 'common.edit' | translate }}
+            </button>
+            <button type="button" class="link-btn link-btn--danger" (click)="remove(department)">
+              {{ 'common.delete' | translate }}
+            </button>
+          </div>
+        }
+      </div>
+    } @empty {
+      <div class="card loading-card">{{ 'departments.noDepartments' | translate }}</div>
+    }
+  </div>
+}
+
+@if (showForm()) {
+  <div class="modal-backdrop" (click)="closeForm()">
+    <div class="modal card" (click)="$event.stopPropagation()">
+      <h2>
+        {{ editingDepartment() ? ('departments.editDepartment' | translate) : ('departments.addDepartment' | translate) }}
+      </h2>
+      <form (ngSubmit)="submitForm()">
+        <label>
+          {{ 'departments.name' | translate }}
+          <input type="text" name="name" [(ngModel)]="form.name" required />
+        </label>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn--outline" (click)="closeForm()">
+            {{ 'common.cancel' | translate }}
+          </button>
+          <button type="submit" class="btn btn--primary">{{ 'common.save' | translate }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

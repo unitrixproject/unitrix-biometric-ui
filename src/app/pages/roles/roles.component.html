@@ -1,0 +1,191 @@
+@if (!auth.hasPermission('roles.manage')) {
+  <div class="card no-permission">
+    <p>{{ 'roles.noPermission' | translate }}</p>
+  </div>
+} @else {
+  <div class="page-header">
+    <h1>{{ 'roles.title' | translate }}</h1>
+    <button type="button" class="btn btn--primary" (click)="openCreateRoleForm()">
+      + {{ 'roles.addRole' | translate }}
+    </button>
+  </div>
+
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>{{ 'roles.name' | translate }}</th>
+          <th>{{ 'roles.permissions' | translate }}</th>
+          <th>{{ 'roles.type' | translate }}</th>
+          <th>{{ 'employees.actions' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (loading()) {
+          <tr>
+            <td colspan="4">{{ 'common.loading' | translate }}</td>
+          </tr>
+        } @else {
+          @for (role of roles(); track role.id) {
+            <tr>
+              <td>{{ role.name }}</td>
+              <td>
+                <div class="chips">
+                  @for (key of role.permissionKeys; track key) {
+                    <span class="chip">{{ key }}</span>
+                  } @empty {
+                    <span class="chip chip--muted">{{ 'roles.noPermissions' | translate }}</span>
+                  }
+                </div>
+              </td>
+              <td>
+                <span class="badge" [class.inactive]="role.isSystemRole">
+                  {{ role.isSystemRole ? ('roles.system' | translate) : ('roles.custom' | translate) }}
+                </span>
+              </td>
+              <td>
+                @if (!role.isSystemRole) {
+                  <button type="button" class="link-btn" (click)="openEditRoleForm(role)">
+                    {{ 'common.edit' | translate }}
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="page-header">
+    <h1>{{ 'roles.teamMembers' | translate }}</h1>
+    <button type="button" class="btn btn--primary" (click)="openInviteForm()">
+      + {{ 'roles.addMember' | translate }}
+    </button>
+  </div>
+
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>{{ 'employees.name' | translate }}</th>
+          <th>{{ 'login.email' | translate }}</th>
+          <th>{{ 'roles.role' | translate }}</th>
+          <th>{{ 'employees.status' | translate }}</th>
+          <th>{{ 'employees.actions' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (loading()) {
+          <tr>
+            <td colspan="5">{{ 'common.loading' | translate }}</td>
+          </tr>
+        } @else {
+          @for (user of users(); track user.id) {
+            <tr>
+              <td>{{ user.name }}</td>
+              <td>{{ user.email }}</td>
+              <td>
+                <select
+                  [ngModel]="user.roleId"
+                  (ngModelChange)="changeUserRole(user, $event)"
+                >
+                  @for (role of roles(); track role.id) {
+                    <option [value]="role.id">{{ role.name }}</option>
+                  }
+                </select>
+              </td>
+              <td>
+                <span class="badge" [class.inactive]="!user.isActive">
+                  {{ user.isActive ? ('roles.active' | translate) : ('roles.inactive' | translate) }}
+                </span>
+              </td>
+              <td>
+                <button type="button" class="link-btn" (click)="toggleUserActive(user)">
+                  {{ user.isActive ? ('roles.deactivate' | translate) : ('roles.activate' | translate) }}
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5">{{ 'roles.noMembers' | translate }}</td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (showRoleForm()) {
+    <div class="modal-backdrop" (click)="closeRoleForm()">
+      <div class="modal card" (click)="$event.stopPropagation()">
+        <h2>{{ editingRole() ? ('roles.editRole' | translate) : ('roles.addRole' | translate) }}</h2>
+        <form (ngSubmit)="submitRoleForm()">
+          <label>
+            {{ 'roles.name' | translate }}
+            <input type="text" name="roleName" [(ngModel)]="roleName" required />
+          </label>
+          <label>
+            {{ 'roles.permissions' | translate }}
+            <div class="permission-grid">
+              @for (key of permissionKeys; track key) {
+                <label class="permission-item">
+                  <input
+                    type="checkbox"
+                    [checked]="roleSelectedPermissions.has(key)"
+                    (change)="togglePermission(key)"
+                  />
+                  {{ key }}
+                </label>
+              }
+            </div>
+          </label>
+
+          <div class="modal-actions">
+            <button type="button" class="btn btn--outline" (click)="closeRoleForm()">
+              {{ 'common.cancel' | translate }}
+            </button>
+            <button type="submit" class="btn btn--primary">{{ 'common.save' | translate }}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  @if (showUserForm()) {
+    <div class="modal-backdrop" (click)="closeInviteForm()">
+      <div class="modal card" (click)="$event.stopPropagation()">
+        <h2>{{ 'roles.addMember' | translate }}</h2>
+        <form (ngSubmit)="submitInviteForm()">
+          <label>
+            {{ 'employees.name' | translate }}
+            <input type="text" name="userName" [(ngModel)]="userForm.name" required />
+          </label>
+          <label>
+            {{ 'login.email' | translate }}
+            <input type="email" name="userEmail" [(ngModel)]="userForm.email" required />
+          </label>
+          <label>
+            {{ 'login.password' | translate }}
+            <input type="password" name="userPassword" [(ngModel)]="userForm.password" required />
+          </label>
+          <label>
+            {{ 'roles.role' | translate }}
+            <select name="userRoleId" [(ngModel)]="userForm.roleId" required>
+              @for (role of roles(); track role.id) {
+                <option [value]="role.id">{{ role.name }}</option>
+              }
+            </select>
+          </label>
+
+          <div class="modal-actions">
+            <button type="button" class="btn btn--outline" (click)="closeInviteForm()">
+              {{ 'common.cancel' | translate }}
+            </button>
+            <button type="submit" class="btn btn--primary">{{ 'common.save' | translate }}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+}

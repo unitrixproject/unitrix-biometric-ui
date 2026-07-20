@@ -1,0 +1,51 @@
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      @if (theme.company()?.brandingLogoUrl) {
+        <img [src]="theme.company()?.brandingLogoUrl" alt="" class="brand-logo" />
+      } @else {
+        <span class="brand-logo-placeholder">LOGO</span>
+      }
+      <span class="brand-name">{{ theme.company()?.name }}</span>
+    </div>
+
+    <nav>
+      @for (item of navItems; track item.path) {
+        <a [routerLink]="item.path" routerLinkActive="active" class="nav-link">
+          <span class="icon">{{ item.icon }}</span>
+          <span>{{ item.labelKey | translate }}</span>
+        </a>
+      }
+    </nav>
+
+    <button type="button" class="nav-link logout" (click)="logout()">
+      <span class="icon">↩</span>
+      <span>{{ 'nav.logout' | translate }}</span>
+    </button>
+  </aside>
+
+  <div class="main-column">
+    <header class="topbar">
+      <div class="spacer"></div>
+      <button
+        type="button"
+        class="theme-toggle"
+        (click)="themeMode.toggle()"
+        [attr.aria-label]="'nav.toggleTheme' | translate"
+        [title]="'nav.toggleTheme' | translate"
+      >
+        {{ themeMode.mode() === 'dark' ? '☀️' : '🌙' }}
+      </button>
+      <select (change)="useLanguage($any($event.target).value)" class="lang-select">
+        @for (lang of languages; track lang) {
+          <option [value]="lang">{{ lang.toUpperCase() }}</option>
+        }
+      </select>
+      <span class="user-name">{{ auth.currentUser()?.name }}</span>
+    </header>
+
+    <main class="page">
+      <router-outlet />
+    </main>
+  </div>
+</div>

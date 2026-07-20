@@ -1,0 +1,93 @@
+<div class="page-header">
+  <h1>{{ 'locations.title' | translate }}</h1>
+  @if (auth.hasPermission('locations.manage')) {
+    <button type="button" class="btn btn--primary" (click)="openAddForm()">
+      + {{ 'locations.addLocation' | translate }}
+    </button>
+  }
+</div>
+
+@if (loading()) {
+  <div class="card loading-card">{{ 'common.loading' | translate }}</div>
+} @else {
+  <div class="location-grid">
+    @for (location of locations(); track location.id) {
+      <div class="card location-card">
+        <div class="location-card__header">
+          <h3>{{ location.name }}</h3>
+          @if (location.allowsRemote) {
+            <span class="badge">{{ 'locations.remoteAllowed' | translate }}</span>
+          }
+        </div>
+        <p class="address">{{ location.address ?? '—' }}</p>
+        <dl>
+          <div>
+            <dt>{{ 'locations.lat' | translate }}</dt>
+            <dd>{{ location.lat }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'locations.lng' | translate }}</dt>
+            <dd>{{ location.lng }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'locations.radius' | translate }}</dt>
+            <dd>{{ location.radiusMeters }} m</dd>
+          </div>
+        </dl>
+        @if (auth.hasPermission('locations.manage')) {
+          <div class="location-card__actions">
+            <button type="button" class="link-btn" (click)="openEditForm(location)">
+              {{ 'common.edit' | translate }}
+            </button>
+            <button type="button" class="link-btn link-btn--danger" (click)="remove(location)">
+              {{ 'common.delete' | translate }}
+            </button>
+          </div>
+        }
+      </div>
+    } @empty {
+      <div class="card loading-card">{{ 'locations.noLocations' | translate }}</div>
+    }
+  </div>
+}
+
+@if (showForm()) {
+  <div class="modal-backdrop" (click)="closeForm()">
+    <div class="modal card" (click)="$event.stopPropagation()">
+      <h2>{{ editingLocation() ? ('locations.editLocation' | translate) : ('locations.addLocation' | translate) }}</h2>
+      <form (ngSubmit)="submitForm()">
+        <label>
+          {{ 'locations.name' | translate }}
+          <input type="text" name="name" [(ngModel)]="form.name" required />
+        </label>
+        <label>
+          {{ 'locations.address' | translate }}
+          <input type="text" name="address" [(ngModel)]="form.address" />
+        </label>
+        <label>
+          {{ 'locations.lat' | translate }}
+          <input type="number" step="any" name="lat" [(ngModel)]="form.lat" required />
+        </label>
+        <label>
+          {{ 'locations.lng' | translate }}
+          <input type="number" step="any" name="lng" [(ngModel)]="form.lng" required />
+        </label>
+        <label>
+          {{ 'locations.radius' | translate }}
+          <input type="number" min="0" name="radiusMeters" [(ngModel)]="form.radiusMeters" required />
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" name="allowsRemote" [(ngModel)]="form.allowsRemote" />
+          {{ 'locations.allowsRemote' | translate }}
+        </label>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn--outline" (click)="closeForm()">
+            {{ 'common.cancel' | translate }}
+          </button>
+          <button type="submit" class="btn btn--primary">{{ 'common.save' | translate }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

@@ -1,0 +1,129 @@
+<div class="page-header">
+  <h1>{{ 'employees.title' | translate }} ({{ total() }})</h1>
+  <button type="button" class="btn btn--primary" (click)="openAddForm()">
+    + {{ 'employees.addEmployee' | translate }}
+  </button>
+</div>
+
+<div class="filters card">
+  <input
+    type="search"
+    [placeholder]="'employees.search' | translate"
+    [(ngModel)]="search"
+    (ngModelChange)="reload()"
+  />
+  <select [(ngModel)]="departmentFilter" (ngModelChange)="reload()">
+    <option value="">{{ 'employees.department' | translate }}</option>
+    @for (dept of departments(); track dept.id) {
+      <option [value]="dept.id">{{ dept.name }}</option>
+    }
+  </select>
+  <select [(ngModel)]="statusFilter" (ngModelChange)="reload()">
+    <option value="">{{ 'employees.status' | translate }}</option>
+    <option value="active">Active</option>
+    <option value="inactive">Inactive</option>
+  </select>
+</div>
+
+<div class="card">
+  <table>
+    <thead>
+      <tr>
+        <th>{{ 'employees.employeeId' | translate }}</th>
+        <th>{{ 'employees.name' | translate }}</th>
+        <th>{{ 'employees.department' | translate }}</th>
+        <th>{{ 'employees.designation' | translate }}</th>
+        <th>{{ 'employees.status' | translate }}</th>
+        <th>{{ 'employees.actions' | translate }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @if (loading()) {
+        <tr>
+          <td colspan="6">{{ 'common.loading' | translate }}</td>
+        </tr>
+      } @else {
+        @for (employee of employees(); track employee.id) {
+          <tr>
+            <td>{{ employee.employeeCode }}</td>
+            <td>{{ employee.name }}</td>
+            <td>{{ employee.departmentName ?? '—' }}</td>
+            <td>{{ employee.designationName ?? '—' }}</td>
+            <td><span class="badge" [class.inactive]="employee.status === 'inactive'">{{ employee.status }}</span></td>
+            <td>
+              @if (employee.status === 'active') {
+                <button type="button" class="link-btn" (click)="deactivate(employee)">
+                  {{ 'common.delete' | translate }}
+                </button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6">No employees yet.</td>
+          </tr>
+        }
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (showAddForm()) {
+  <div class="modal-backdrop" (click)="closeAddForm()">
+    <div class="modal card" (click)="$event.stopPropagation()">
+      <h2>{{ 'employees.addEmployee' | translate }}</h2>
+      <form (ngSubmit)="submitAddForm()">
+        <label>
+          {{ 'employees.name' | translate }}
+          <input type="text" name="name" [(ngModel)]="form.name" required />
+        </label>
+        <label>
+          Email
+          <input type="email" name="email" [(ngModel)]="form.email" />
+        </label>
+        <label>
+          Phone
+          <input type="text" name="phone" [(ngModel)]="form.phone" />
+        </label>
+        <label>
+          {{ 'employees.department' | translate }}
+          <select name="departmentId" [(ngModel)]="form.departmentId">
+            <option [ngValue]="undefined">—</option>
+            @for (dept of departments(); track dept.id) {
+              <option [value]="dept.id">{{ dept.name }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          {{ 'employees.designation' | translate }}
+          <select name="designationId" [(ngModel)]="form.designationId">
+            <option [ngValue]="undefined">—</option>
+            @for (des of designations(); track des.id) {
+              <option [value]="des.id">{{ des.name }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          Date of joining
+          <input type="date" name="dateOfJoining" [(ngModel)]="form.dateOfJoining" />
+        </label>
+        <label>
+          Profile Image
+          <input type="file" accept="image/*" (change)="onPhotoSelected($event)" />
+          @if (uploading()) {
+            <span>Uploading…</span>
+          }
+        </label>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn--outline" (click)="closeAddForm()">
+            {{ 'common.cancel' | translate }}
+          </button>
+          <button type="submit" class="btn btn--primary" [disabled]="uploading()">
+            {{ 'common.save' | translate }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
