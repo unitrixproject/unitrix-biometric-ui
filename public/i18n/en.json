@@ -21,7 +21,9 @@
     "mfaTitle": "Enter verification code",
     "mfaCode": "6-digit code",
     "mfaSubmit": "Verify",
-    "error": "Invalid email or password"
+    "error": "Invalid email or password",
+    "networkError": "Unable to reach the server. Check your connection and try again.",
+    "serverError": "Something went wrong. Please try again."
   },
   "dashboard": {
     "title": "Dashboard Overview",

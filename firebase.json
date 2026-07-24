@@ -1,0 +1,10 @@
+{
+  "hosting": {
+    "public": "E:\\unitrixSite\\unitrix_dashboard\\dist\\unitrix_dashboard\\browser",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ]
+  }
+}

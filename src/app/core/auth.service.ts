@@ -1,8 +1,28 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, computed, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import { API_BASE_URL } from './api.config';
+
+export type AuthErrorKind = 'invalid-credentials' | 'network' | 'server';
+
+export class AuthError extends Error {
+  constructor(readonly kind: AuthErrorKind) {
+    super(kind);
+  }
+}
+
+function toAuthError(error: unknown): AuthError {
+  if (error instanceof HttpErrorResponse) {
+    if (error.status === 0) {
+      return new AuthError('network');
+    }
+    if (error.status === 401 || error.status === 400) {
+      return new AuthError('invalid-credentials');
+    }
+  }
+  return new AuthError('server');
+}
 
 interface TokenPair {
   accessToken: string;
@@ -50,14 +70,18 @@ export class AuthService {
   }
 
   async login(email: string, password: string): Promise<LoginResponse> {
-    return firstValueFrom(
-      this.http.post<LoginResponse>(`${API_BASE_URL}/auth/login`, { email, password }),
-    ).then((response) => {
-      if (response.tokens) {
-        this.setTokens(response.tokens);
-      }
-      return response;
-    });
+    let response: LoginResponse;
+    try {
+      response = await firstValueFrom(
+        this.http.post<LoginResponse>(`${API_BASE_URL}/auth/login`, { email, password }),
+      );
+    } catch (error) {
+      throw toAuthError(error);
+    }
+    if (response.tokens) {
+      this.setTokens(response.tokens);
+    }
+    return response;
   }
 
   async verifyMfa(mfaToken: string, code: string): Promise<void> {

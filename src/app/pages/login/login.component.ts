@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { AuthService } from '../../core/auth.service';
+import { AuthError, AuthService } from '../../core/auth.service';
 
 @Component({
   selector: 'app-login',
@@ -39,8 +39,8 @@ export class LoginComponent {
       } else {
         await this.afterLogin();
       }
-    } catch {
-      this.errorMessage.set('login.error');
+    } catch (error) {
+      this.errorMessage.set(this.messageForError(error));
     } finally {
       this.loading.set(false);
     }
@@ -52,11 +52,23 @@ export class LoginComponent {
     try {
       await this.auth.verifyMfa(this.mfaToken, this.mfaCode);
       await this.afterLogin();
-    } catch {
-      this.errorMessage.set('login.error');
+    } catch (error) {
+      this.errorMessage.set(this.messageForError(error));
     } finally {
       this.loading.set(false);
     }
+  }
+
+  private messageForError(error: unknown): string {
+    if (error instanceof AuthError) {
+      if (error.kind === 'network') {
+        return 'login.networkError';
+      }
+      if (error.kind === 'server') {
+        return 'login.serverError';
+      }
+    }
+    return 'login.error';
   }
 
   private async afterLogin(): Promise<void> {
